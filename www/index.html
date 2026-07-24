@@ -1011,6 +1011,20 @@ function addWater(ml){
   state.water[k]=Math.max(0, (state.water[k]||0)+ml);
   save();
 }
+function setWaterGoal(){
+  var cur=state.profile.waterGoalMl||waterGoalMl();
+  var v=prompt("Daily water goal — enter ml (e.g. 2500) or litres (e.g. 2.5).\nLeave blank for Auto.", state.profile.waterGoalMl?String(cur):"");
+  if(v===null) return;
+  v=(""+v).trim().replace(",",".");
+  if(v===""){ delete state.profile.waterGoalMl; save(); renderDiet(); toast("Water goal: Auto"); return; }
+  var n=parseFloat(v);
+  if(isNaN(n)){ toast("Enter a number in ml or litres"); return; }
+  if(n>0 && n<=20) n=n*1000; // small value => litres
+  n=Math.round(n);
+  if(n<500 || n>6000){ toast("Enter 500–6000 ml (0.5–6 L)"); return; }
+  n=Math.round(n/GLASS_ML)*GLASS_ML; // snap to a 250 ml glass
+  state.profile.waterGoalMl=n; save(); renderDiet(); toast("Water goal set ✓");
+}
 
 /* ---- favorite meals ---- */
 function favById(id){ return (state.favMeals||[]).filter(function(f){return f.id===id;})[0]; }
@@ -1521,6 +1535,7 @@ function renderDiet(){
   html += '<div class="water-row"><button class="btn btn-sm" data-act="water-add" data-ml="-250">− Glass</button>'
     +'<div class="water-mid"><div class="water-bar"><i style="width:'+wpct+'%"></i></div><div class="water-lbl num">'+wpct+'%</div></div>'
     +'<button class="btn btn-sm btn-primary" data-act="water-add" data-ml="250">+ Glass</button></div>';
+  html += '<button class="btn btn-sm btn-block" data-act="water-goal" style="margin-top:10px">Daily goal: '+(goalMl%1000===0?(goalMl/1000)+' L':goalMl+' ml')+(state.profile.waterGoalMl?' · custom':' · auto')+' — tap to edit</button>';
   html += '</div>';
 
   // goal override
@@ -1888,6 +1903,12 @@ function openGroceryList(){
 }
 // save a file — via the granted downloads capability when present, else a Blob link
 function downloadFile(filename, text){
+  if(window.RedlineNative && window.RedlineNative.saveText){
+    window.RedlineNative.saveText(filename, text)
+      .then(function(ok){ if(ok!==false) toast("Saved ✓"); })
+      .catch(function(){ toast("Couldn't save file"); });
+    return;
+  }
   if(window.claude && window.claude.downloads && window.claude.downloads.save){
     window.claude.downloads.save({ filename:filename, data:text })
       .then(function(){ toast("Saved ✓"); })
@@ -2704,6 +2725,7 @@ document.getElementById("app").addEventListener("click",function(ev){
     case "log-meal": openLogMeal(+a.getAttribute("data-slot")); break;
     case "revert-meal": revertMeal(+a.getAttribute("data-slot")); break;
     case "water-add": addWater(+a.getAttribute("data-ml")); renderDiet(); break;
+    case "water-goal": setWaterGoal(); break;
     case "manage-favs": openFavManager(); break;
     case "fav-meal": { var np2=nutritionPlan(); var dv=dayView(DIET_DAY,np2,state.profile.dietPref||"omnivore",DIET_SEED); toggleFavMeal(dv.meals[+a.getAttribute("data-slot")]); renderDiet(); break; }
     case "edit-profile": openProfileEdit(); break;
@@ -2809,9 +2831,10 @@ go("train");
 })();
 </script>
 
-<style>/* native shell: keep the sticky header clear of the status bar */
+<style>/* native shell: keep sticky/overlay headers clear of the status bar */
 html,body{background:var(--app);}
 .topbar{padding-top:calc(16px + env(safe-area-inset-top, 0px));}
+.ov-head{padding-top:calc(14px + env(safe-area-inset-top, 0px));}
 </style>
 </body>
 </html>

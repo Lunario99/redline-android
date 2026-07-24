@@ -102,9 +102,10 @@ const head = '<!DOCTYPE html>\n' +
   '<script src="native-ble.js"></script>\n' +
   '</head>\n' +
   '<body>\n';
-const foot = '\n<style>/* native shell: keep the sticky header clear of the status bar */\n' +
+const foot = '\n<style>/* native shell: keep sticky/overlay headers clear of the status bar */\n' +
   'html,body{background:var(--app);}\n' +
   '.topbar{padding-top:calc(16px + env(safe-area-inset-top, 0px));}\n' +
+  '.ov-head{padding-top:calc(14px + env(safe-area-inset-top, 0px));}\n' +
   '</style>\n' +
   '</body>\n</html>\n';
 html = head + html + foot;
