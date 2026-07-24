@@ -1,0 +1,22 @@
+{
+  "name": "redline-android",
+  "version": "1.0.0",
+  "description": "Redline workout app packaged as a native Android app via Capacitor",
+  "private": true,
+  "scripts": {
+    "build:shim": "esbuild src/ble-shim.js --bundle --format=iife --outfile=www/native-ble.js",
+    "sync": "npm run build:shim && cap sync android",
+    "add:android": "cap add android"
+  },
+  "dependencies": {
+    "@capacitor-community/bluetooth-le": "^8.2.0",
+    "@capacitor/android": "^8.4.2",
+    "@capacitor/app": "^8.0.1",
+    "@capacitor/core": "^8.4.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.4.2",
+    "esbuild": "^0.24.0"
+  }
+}

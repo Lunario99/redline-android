@@ -1,0 +1,15 @@
+# Normalize text to LF in the repo so the Linux CI build gets LF line endings.
+* text=auto eol=lf
+
+# Windows-only scripts stay CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets — never touch
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.jar binary
+*.keystore binary
+*.jks binary

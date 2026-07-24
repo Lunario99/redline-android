@@ -1,0 +1,18 @@
+{
+  "appId": "com.redline.workout",
+  "appName": "Redline",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0e0f12"
+  },
+  "plugins": {
+    "BluetoothLe": {
+      "displayStrings": {
+        "scanning": "Scanning for heart-rate straps…",
+        "cancel": "Cancel",
+        "availableDevices": "Heart-rate straps nearby",
+        "noDeviceFound": "No strap found"
+      }
+    }
+  }
+}
